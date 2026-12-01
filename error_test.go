@@ -111,34 +111,41 @@ func TestParseSMTPError_UnwrapsToCause(t *testing.T) {
 	assert.ErrorIs(t, error(le), cause)
 }
 
-// A resolver that fails temporarily says nothing about the address: SERVFAIL
-// carries the text "server misbehaving" and the same lookup can succeed a
-// second later. It matched none of the substrings parseBasicErr looked for, so
-// it fell through to default and the raw Go error became Message -- the field
-// callers switch on to tell "retry later" from "no such user". The flags on the
-// *net.DNSError say which it is; the text does not.
+// A resolver that fails says nothing about the address: SERVFAIL carries the text
+// "server misbehaving" and the same lookup can succeed a second later. It matched
+// none of the substrings parseBasicErr looked for, so it fell through to default
+// and the raw Go error became Message -- the field callers switch on to tell
+// "retry later" from "no such user". The flags on the *net.DNSError say which it
+// is; the text does not. So does a net.Error, which is how the dial reports a
+// proxy that never answered.
 func TestParseBasicErr_ReadsResolverFailuresFromTheFlags(t *testing.T) {
 	servfail := func() *net.DNSError {
 		return &net.DNSError{Err: "server misbehaving", Name: "example.com", IsTemporary: true}
 	}
 
 	cases := []struct {
-		name string
-		err  error
-		want string
+		name    string
+		err     error
+		want    string
+		details string
 	}{
-		{"servfail on the MX lookup", servfail(), ErrServerUnavailable},
+		// Not ErrServerUnavailable: that is the message a 5xx about the address
+		// gets, and the catch-all probe reads it as "this address was refused".
+		// A resolver failure answers nothing about the address.
+		{"servfail on the MX lookup", servfail(), ErrTryAgainLater, "example.com"},
 		{
 			// The dial resolves the MX host through the same resolver, and net
 			// wraps that failure in an *net.OpError.
 			"servfail under the dial",
 			&net.OpError{Op: "dial", Net: "tcp", Err: servfail()},
-			ErrServerUnavailable,
+			ErrTryAgainLater,
+			"example.com",
 		},
 		{
 			"the lookup itself timed out",
 			&net.DNSError{Err: "i/o timeout", Name: "example.com", IsTimeout: true, IsTemporary: true},
 			ErrTimeout,
+			"example.com",
 		},
 		{
 			// The not-found flag is what the old substring check happened to
@@ -146,12 +153,32 @@ func TestParseBasicErr_ReadsResolverFailuresFromTheFlags(t *testing.T) {
 			"nxdomain",
 			&net.DNSError{Err: "no such host", Name: "example.com", IsNotFound: true},
 			ErrNoSuchHost,
+			"example.com",
+		},
+		{
+			// The case behind #231: the resolver's own text carries the name it
+			// failed on, and "mx.unblocked.dev" contains a blocklist keyword.
+			"nxdomain for a host named after a blocklist",
+			&net.DNSError{Err: "no such host", Name: "mx.unblocked.dev", IsNotFound: true},
+			ErrNoSuchHost,
+			"mx.unblocked.dev",
+		},
+		{
+			// No DNS error at all: the proxy never answered, and it was talking
+			// to the same host named above. The text alone reads as a refusal.
+			"proxy timeout",
+			&net.OpError{Op: "dial", Net: "tcp", Err: &timeoutError{
+				msg: "socks connect tcp 127.0.0.1:1080->mx.unblocked.dev:25: i/o timeout",
+			}},
+			ErrTimeout,
+			"mx.unblocked.dev",
 		},
 		{
 			// No flags to read: the text fallback still has to carry these.
 			"flattened, no flags",
 			errors.New("lookup example.com on 10.0.0.1:53: no such host"),
 			ErrNoSuchHost,
+			"example.com",
 		},
 	}
 
@@ -162,10 +189,21 @@ func TestParseBasicErr_ReadsResolverFailuresFromTheFlags(t *testing.T) {
 			require.NotNil(tt, le)
 			assert.Equal(tt, test.want, le.Message)
 			// Details keeps what the resolver said, whichever branch fired.
-			assert.Contains(tt, le.Details, "example.com")
+			assert.Contains(tt, le.Details, test.details)
 		})
 	}
 }
+
+// timeoutError is a net.Error whose Timeout reports true, which is how the dial
+// surfaces a proxy that gave up. It carries no DNS flag: nothing about it is a
+// DNS answer.
+type timeoutError struct {
+	msg string
+}
+
+func (e *timeoutError) Error() string   { return e.msg }
+func (e *timeoutError) Timeout() bool   { return true }
+func (e *timeoutError) Temporary() bool { return true }
 
 func TestLookupError_UnwrapNilSafe(t *testing.T) {
 	var le *LookupError
