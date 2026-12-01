@@ -3,6 +3,7 @@ package emailverifier
 import (
 	"errors"
 	"fmt"
+	"net"
 	"net/textproto"
 	"regexp"
 	"strconv"
@@ -230,10 +231,49 @@ func parseSMTPError(err error) *LookupError {
 	return nil
 }
 
+// netErrorMessage maps a failure that happened below the mail server to the
+// message that says what it was. Both facts it reads are structural -- a
+// *net.DNSError's flags, or any net.Error that reports a timeout -- because the
+// text is not good enough either way: SERVFAIL arrives as "server misbehaving"
+// and matches none of the substrings parseBasicErr looks for, while a proxy
+// timeout such as "socks connect tcp <proxy>->mx.unblocked.dev:25: i/o timeout"
+// contains one of them by accident in an unrelated word.
+//
+// The flags are also the more honest reading. A *net.DNSError is sometimes
+// wrapped in an *net.OpError by the dial, and a resolver that failed to answer
+// said nothing about the address: the same lookup can succeed a second later,
+// which is TryAgainLater, not a refusal. Only IsNotFound is an answer -- the
+// name does not exist.
+func netErrorMessage(err error) (string, bool) {
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		switch {
+		case dnsErr.IsNotFound:
+			return ErrNoSuchHost, true
+		case dnsErr.IsTimeout:
+			return ErrTimeout, true
+		case dnsErr.IsTemporary:
+			return ErrTryAgainLater, true
+		}
+	}
+	var netErr net.Error
+	if errors.As(err, &netErr) && netErr.Timeout() {
+		return ErrTimeout, true
+	}
+	return "", false
+}
+
 // parseBasicErr parses a basic MX record response and returns
 // a more understandable LookupError
 func parseBasicErr(err error) *LookupError {
 	errStr := replyText(err)
+
+	// Network failures are read from the error itself rather than its text; see
+	// netErrorMessage. What follows is the fallback for errors that reach us
+	// already flattened to a string.
+	if msg, ok := netErrorMessage(err); ok {
+		return newLookupError(msg, errStr)
+	}
 
 	// Return a more understandable error
 	switch {
