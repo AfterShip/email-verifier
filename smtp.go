@@ -159,41 +159,46 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 		return &ret, catchAll, nil
 	}
 
-	//use a separate SMTP client to workaround hotmail issues
-	additionalClient, mx, err := newSMTPClient(domain, v.proxyURI)
-	defer additionalClient.Close()
+	// Use a separate SMTP session for the address itself: Hotmail rejects any
+	// RCPT that follows a refused one in the same session.
+	additionalClient, _, err := v.smtpClient()(domain, v.proxyURI, v.dnsResolver(), v.connectTimeout, v.operationTimeout)
 	if err != nil {
-		return &ret, ParseSMTPError(err)
+		return &ret, catchAll, ParseSMTPError(err)
 	}
+	defer additionalClient.Close()
+
 	// Sets the HELO/EHLO hostname
 	if err = additionalClient.Hello(v.helloName); err != nil {
-		return &ret, ParseSMTPError(err)
+		return &ret, catchAll, ParseSMTPError(err)
 	}
 
 	// Sets the from email
 	if err = additionalClient.Mail(v.fromEmail); err != nil {
-		return &ret, ParseSMTPError(err)
+		return &ret, catchAll, ParseSMTPError(err)
 	}
+
 	if err = additionalClient.Rcpt(email); err == nil {
 		ret.Deliverable = true
-	}
-	if(err != nil) {
-		errStr := strings.ToLower(err.Error())
-		if(strings.Contains(errStr, "grey") || strings.Contains(errStr, "gray") || strings.Contains(errStr, "later")) {
-			//graylisting - set result as CatchAll so that Reachable = unknown
-			ret.CatchAll = true
-		}
-		if(strings.Contains(errStr, "use master servers")) {
-			//workaround for Recipient address rejected: Use Master Servers, they are online. See https://postmaster.routing.net for help.
-			ret.CatchAll = true
-		}
-		if(strings.Contains(errStr, "access denied")) {
-			//workaround for agenturserver.de weird graylisting with 477 4.7.1 Recipient address rejected: Access denied
-			ret.CatchAll = true
-		}
+	} else if isGreylisted(err) {
+		// The server deferred its answer rather than refusing the address,
+		// so report it as unverifiable (Reachable = unknown), not as a no.
+		ret.CatchAll = true
+		catchAll = catchAllInconclusive
 	}
 
 	return &ret, catchAll, nil
+}
+
+// isGreylisted reports whether a RCPT reply defers the answer about the address
+// rather than refusing it.
+func isGreylisted(err error) bool {
+	return insContains(err.Error(),
+		"grey", "gray", "later",
+		// routing.net: "Recipient address rejected: Use Master Servers, they are online"
+		"use master servers",
+		// agenturserver.de: "477 4.7.1 Recipient address rejected: Access denied"
+		"access denied",
+	)
 }
 
 // newSMTPClient generates a new available SMTP client

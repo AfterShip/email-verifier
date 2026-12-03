@@ -659,6 +659,10 @@ func TestCheckSMTP_AgainstAFakeServer(t *testing.T) {
 		{"catch-all domain, address never asked", "250 OK", "250 OK", catchAllAccepted, true, false},
 		{"address accepted", "550 5.1.1 no such user", "250 OK", catchAllRefused, false, true},
 		{"address refused", "550 5.1.1 no such user", "550 5.1.1 no such user", catchAllRefused, false, false},
+		{"address greylisted", "550 5.1.1 no such user", "450 4.2.0 Recipient address rejected: Greylisted", catchAllInconclusive, true, false},
+		{"address deferred, try later", "550 5.1.1 no such user", "451 4.7.1 Please try again later", catchAllInconclusive, true, false},
+		{"routing.net master servers", "550 5.1.1 no such user", "550 5.7.1 Recipient address rejected: Use Master Servers, they are online", catchAllInconclusive, true, false},
+		{"agenturserver.de access denied", "550 5.1.1 no such user", "477 4.7.1 Recipient address rejected: Access denied", catchAllInconclusive, true, false},
 	}
 
 	for _, c := range cases {
