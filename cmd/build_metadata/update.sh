@@ -93,8 +93,9 @@ stale=$(comm -23 "$workdir/allowlist.txt" "$workdir/upstream_disposable.txt")
 if [ -n "$stale" ]; then
     echo "disposable_allowlist.txt lists domains the upstream list no longer has:" >&2
     echo "$stale" | sed 's/^/  /' >&2
-    echo "remove them from disposable_allowlist.txt -- refusing to publish" >&2
-    exit 1
+    # Kept anyway: the allowlist also guards EnableAutoUpdateDisposable refreshes
+    # in case upstream re-adds them.
+    echo "warning: kept in disposable_allowlist.txt" >&2
 fi
 comm -23 "$workdir/upstream_disposable.txt" "$workdir/allowlist.txt" > "$workdir/disposable.txt"
 echo "disposable allowlist: $(wc -l < "$workdir/allowlist.txt") entries removed"
