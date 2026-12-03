@@ -5,16 +5,18 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"time"
+
+	"github.com/julienschmidt/httprouter"
 
 	emailVerifier "github.com/AfterShip/email-verifier"
-	"github.com/julienschmidt/httprouter"
 )
 
 func GetEmailVerification(w http.ResponseWriter, r *http.Request, ps httprouter.Params) {
 	verifier := emailVerifier.NewVerifier()
 	ret, err := verifier.Verify(ps.ByName("email"))
 	if err != nil {
-		http.Error(w, err.Error(), 500)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 	if !ret.Syntax.Valid {
@@ -24,7 +26,7 @@ func GetEmailVerification(w http.ResponseWriter, r *http.Request, ps httprouter.
 
 	bytes, err := json.Marshal(ret)
 	if err != nil {
-		http.Error(w, err.Error(), 500)
+		http.Error(w, err.Error(), http.StatusInternalServerError)
 		return
 	}
 
@@ -37,5 +39,12 @@ func main() {
 
 	router.GET("/v1/:email/verification", GetEmailVerification)
 
-	log.Fatal(http.ListenAndServe(":8080", router))
+	server := &http.Server{
+		Addr:         ":8080",
+		Handler:      router,
+		ReadTimeout:  30 * time.Second,
+		WriteTimeout: 30 * time.Second,
+	}
+
+	log.Fatal(server.ListenAndServe())
 }

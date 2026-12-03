@@ -12,50 +12,56 @@ on:
       - main
 
 jobs:
-  lint-build-test:
-    name: Lint/Test
-    strategy:
-      matrix:
-        go-version: [1.14.x, 1.15.x]
-        os: [ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+  lint:
+    name: Lint
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-latest
+
     steps:
 
+      - name: Checkout Code Base
+        uses: actions/checkout@v7
+
       - name: Install Go
-        uses: actions/setup-go@v2
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.x'
+
+      - name: Lint
+        uses: golangci/golangci-lint-action@v9
+        with:
+          # Must be built with a Go at least as new as the `go` directive in
+          # go.mod, or it refuses to run: "the Go language version (go1.24)
+          # used to build golangci-lint is lower than the targeted Go version".
+          # It must also read the export data of the Go installed above, which
+          # floats to the newest 1.27 patch: v2.13.2 stopped at go1.27.2 with
+          # "export data version 5 is greater than maximum supported version 4".
+          version: v2.15.0
+
+  test:
+    name: Test
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # The three most recent Go releases, which is what this module supports.
+        # The oldest of them is the `go` directive in go.mod, so raising that
+        # means dropping an entry here, and vice versa.
+        go-version: ['1.25.x', '1.26.x', '1.27.x']
+
+    steps:
+
+      - name: Checkout Code Base
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
         with:
           go-version: ${{matrix.go-version}}
 
-      - name: Checkout Code Base
-        uses: actions/checkout@v2
-
-      - name: Restore Go Module Cache
-        uses: actions/cache@v2
-        with:
-          path: ~/go/pkg/mod
-          key: ${{ runner.os }}-go-${{ hashFiles('**/go.sum') }}
-          restore-keys: |
-            ${{ runner.os }}-go-
-
-      - name: Make Lint
-        run: |
-          export GOPATH=$HOME/go
-          export PATH=$PATH:$GOPATH/bin
-          curl -sSfL https://raw.githubusercontent.com/golangci/golangci-lint/master/install.sh | sh -s -- -b $(go env GOPATH)/bin v1.31.0
-          make lint
-
-      - name: Run Unit tests
-        run: |
-          make test
-      - name: Install goveralls
-        env:
-          GO111MODULE: off
-        run: go get github.com/mattn/goveralls
-      - name: Send coverage
-        env:
-          COVERALLS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: goveralls -coverprofile=covprofile -service=github
-
-
-
-
+      - name: Test
+        run: make test
