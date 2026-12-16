@@ -3525,7 +3525,6 @@ var freeDomains = map[string]bool {
 	"pochta.ru": true,
 	"poczta.fm": true,
 	"poczta.onet.pl": true,
-	"poetic.com": true,
 	"pokemonpost.com": true,
 	"pokepost.com": true,
 	"polandmail.com": true,
