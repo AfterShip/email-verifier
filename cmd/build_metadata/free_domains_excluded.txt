@@ -1,0 +1,17 @@
+# Domains the upstream free lists carry and that are not free mailbox
+# providers. update.sh subtracts them when it builds free.txt, so removing one
+# from free.txt by hand does not last: the next run puts it back.
+#
+# Both upstream sources are signup blocklists copied forward for years, so they
+# keep domains that stopped offering public mailboxes long ago and are now one
+# company's own mail.
+#
+# An entry needs a reason someone else can check. update.sh fails if an entry
+# here is no longer in any free source, so this cannot quietly accumulate dead
+# weight.
+
+# Company domains whose mail is hosted on Google Workspace (MX
+# aspmx.l.google.com or smtp.google.com). No one outside the company can get an
+# address on them. #244, #246
+easypost.com
+poetic.com
