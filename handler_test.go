@@ -34,6 +34,18 @@ func restoreDisposableDomains(t *testing.T) {
 	})
 }
 
+// allowDisposable puts domains on the allowlist for the length of a test. The
+// real one is often empty -- it only corrects the upstream list -- so tests of
+// the mechanism cannot rely on its contents.
+func allowDisposable(t *testing.T, domains ...string) {
+	saved := allowedDisposableDomains
+	allowedDisposableDomains = make(map[string]bool, len(domains))
+	for _, d := range domains {
+		allowedDisposableDomains[d] = true
+	}
+	t.Cleanup(func() { allowedDisposableDomains = saved })
+}
+
 func TestUpdateDisposableDomainsOK(t *testing.T) {
 	restoreDisposableDomains(t)
 
@@ -57,11 +69,12 @@ func TestUpdateDisposableDomainsOK(t *testing.T) {
 	assert.False(t, verifier.IsDisposable("mailinator.com"))
 }
 
-// The upstream list has these domains; disposable_allowlist.txt is the only
-// thing keeping them out, so a refresh that reinstated them would quietly undo
-// what the generated list was built to express.
+// When the upstream list has an allowlisted domain, the allowlist is the only
+// thing keeping it out, so a refresh that reinstated it would quietly undo what
+// the generated list was built to express.
 func TestUpdateDisposableDomainsKeepsAllowlistOut(t *testing.T) {
 	restoreDisposableDomains(t)
+	allowDisposable(t, "hush.com", "lavabit.com")
 
 	mockResp := []string{"a.org", "hush.com", "lavabit.com"}
 	defer gock.Off()
@@ -81,6 +94,7 @@ func TestUpdateDisposableDomainsKeepsAllowlistOut(t *testing.T) {
 // allowlist, which is only there to correct the upstream list.
 func TestAddDisposableDomainsOutranksAllowlist(t *testing.T) {
 	restoreDisposableDomains(t)
+	allowDisposable(t, "hush.com")
 
 	verifier.AddDisposableDomains([]string{"hush.com"})
 
