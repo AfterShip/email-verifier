@@ -154,6 +154,33 @@ func TestAllowedDomainsAreNotDisposable(t *testing.T) {
 	assert.Empty(t, listed, "allowlisted domains still in the generated disposable map; check the subtraction in cmd/build_metadata/update.sh")
 }
 
+// free_domains_excluded.txt exists because the upstream free lists still carry
+// domains that are now one company's own mail. update.sh subtracts it, so
+// nothing in it should reach the generated map; a hand edit to free.txt alone
+// is undone by the next run, which is what this guards.
+func TestExcludedDomainsAreNotFree(t *testing.T) {
+	file, err := os.Open("cmd/build_metadata/free_domains_excluded.txt")
+	require.NoError(t, err)
+	defer func() { assert.NoError(t, file.Close()) }()
+
+	var entries, listed []string
+	scanner := bufio.NewScanner(file)
+	for scanner.Scan() {
+		entry := strings.TrimSpace(scanner.Text())
+		if entry == "" || strings.HasPrefix(entry, "#") {
+			continue
+		}
+		entries = append(entries, entry)
+		if freeDomains[entry] {
+			listed = append(listed, entry)
+		}
+	}
+	require.NoError(t, scanner.Err())
+	require.NotEmpty(t, entries, "exclusion list is empty")
+
+	assert.Empty(t, listed, "excluded domains still in the generated free map; check the subtraction in cmd/build_metadata/update.sh")
+}
+
 func TestIsFreeDomain_True(t *testing.T) {
 	domain := "gmail.com"
 
