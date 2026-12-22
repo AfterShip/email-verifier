@@ -403,4 +403,6 @@ func TestCheckEmail_Disposable_overrideNormalized(t *testing.T) {
 
 	assert.True(t, verifier.IsDisposable(verifier.ParseAddress("exampleuser@IamDisposable-Upper.test").Domain))
 	assert.True(t, verifier.IsDisposable("münchen-disposable.test"))
+	verifier.AddDisposableDomains([]string{"foo-upper.test"})
+	assert.True(t, verifier.IsDisposable("Foo-Upper.test"))
 }
