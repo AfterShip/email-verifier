@@ -115,9 +115,21 @@ cat ./free_domains_extra.txt >> "$workdir/free_raw.txt"
 #    signup blocklists rather than provider directories -- HubSpot publishes
 #    theirs under Marketing/Lead-Capture -- so they carry throwaway domains
 #    alongside the real ones, and this subtraction is what separates them.
-normalise < "$workdir/free_raw.txt" \
-    | keep_valid_domains \
-    | comm -23 - "$workdir/disposable.txt" > "$workdir/free.txt"
+#    Then drop free_domains_excluded.txt, domains the sources still call free
+#    and which are now one company's own mail. An entry no source lists any
+#    more is dead weight, hence the check.
+normalise < "$workdir/free_raw.txt" | keep_valid_domains > "$workdir/free_candidates.txt"
+normalise < ./free_domains_excluded.txt > "$workdir/excluded.txt"
+stale=$(comm -23 "$workdir/excluded.txt" "$workdir/free_candidates.txt")
+if [ -n "$stale" ]; then
+    echo "free_domains_excluded.txt lists domains no free source has:" >&2
+    echo "$stale" | sed 's/^/  /' >&2
+    echo "remove them from free_domains_excluded.txt -- refusing to publish" >&2
+    exit 1
+fi
+comm -23 "$workdir/free_candidates.txt" "$workdir/disposable.txt" \
+    | comm -23 - "$workdir/excluded.txt" > "$workdir/free.txt"
+echo "free exclusions: $(wc -l < "$workdir/excluded.txt") entries removed"
 require_line_count "$workdir/free.txt" 3000 6000 "free domains"
 
 # 4. publish, only now that both lists are known good. cat rather than mv so
