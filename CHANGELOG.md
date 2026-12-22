@@ -9,6 +9,7 @@ Unreleased
 * Fix: `IsFreeDomain` no longer reports `easypost.com` and `poetic.com` as free providers. Both upstream free lists still carry them, so `cmd/build_metadata/free_domains_excluded.txt` now lists domains to subtract when `free.txt` is generated, and `update.sh` fails if an entry is no longer in any source. Reported in [#244](https://github.com/AfterShip/email-verifier/pull/244) and [#246](https://github.com/AfterShip/email-verifier/pull/246)
 * Internal: `update.sh` runs again. The upstream disposable list dropped all six domains in `cmd/build_metadata/disposable_allowlist.txt` on 2026-09-30, and its stale-entry check has refused to publish since. The allowlist is empty until upstream misclassifies a real provider again; nothing changes for callers, since neither the generated list nor upstream has those domains
 * Fix: A DNS resolver failure is `Try again later` instead of the raw Go error, and a lookup or proxy failure is no longer `Blocked by mail server` just because the hostname contains a blocklist keyword [#242](https://github.com/AfterShip/email-verifier/pull/242)
+* Fix: `SuggestDomain` replaces only the last label when it corrects the top-level domain, so `conference.con` is suggested as `conference.com` and not `comference.com` [#250](https://github.com/AfterShip/email-verifier/pull/250)
 
 v1.5.0
 ----------
