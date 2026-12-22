@@ -397,3 +397,10 @@ func TestCalculateReachable(t *testing.T) {
 func TestCalculateReachable_SMTPCheckDisabled(t *testing.T) {
 	assert.Equal(t, reachableUnknown, NewVerifier().calculateReachable(nil, catchAllNotRun))
 }
+
+func TestCheckEmail_Disposable_overrideNormalized(t *testing.T) {
+	verifier := NewVerifier().AddDisposableDomains([]string{"IamDisposable-Upper.test", "münchen-disposable.test"})
+
+	assert.True(t, verifier.IsDisposable(verifier.ParseAddress("exampleuser@IamDisposable-Upper.test").Domain))
+	assert.True(t, verifier.IsDisposable("münchen-disposable.test"))
+}
