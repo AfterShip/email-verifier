@@ -8,6 +8,7 @@ Unreleased
 * Fix: `LookupError.Details`, and `Message` for a reply code the classifier does not recognise, carry the SMTP reply as it arrived rather than Go's `%q` rendering of it, which added quotes and escaped the newlines of a multi-line reply. A transient 4xx is no longer read as a permanent statement about the recipient [#223](https://github.com/AfterShip/email-verifier/pull/223)
 * Fix: `IsFreeDomain` no longer reports `easypost.com` and `poetic.com` as free providers. Both upstream free lists still carry them, so `cmd/build_metadata/free_domains_excluded.txt` now lists domains to subtract when `free.txt` is generated, and `update.sh` fails if an entry is no longer in any source. Reported in [#244](https://github.com/AfterShip/email-verifier/pull/244) and [#246](https://github.com/AfterShip/email-verifier/pull/246)
 * Internal: `update.sh` runs again. The upstream disposable list dropped all six domains in `cmd/build_metadata/disposable_allowlist.txt` on 2026-09-30, and its stale-entry check has refused to publish since. The allowlist is empty until upstream misclassifies a real provider again; nothing changes for callers, since neither the generated list nor upstream has those domains
+* Fix: A DNS resolver failure is `Try again later` instead of the raw Go error, and a lookup or proxy failure is no longer `Blocked by mail server` just because the hostname contains a blocklist keyword [#242](https://github.com/AfterShip/email-verifier/pull/242)
 
 v1.5.0
 ----------
