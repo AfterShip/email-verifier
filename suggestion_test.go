@@ -47,3 +47,10 @@ func TestSuggestDomainOK_SLD(t *testing.T) {
 	ret := verifier.SuggestDomain(domain)
 	assert.Equal(t, "hotmail.aftership", ret)
 }
+
+func TestSuggestDomainOK_TLDInsideSLD(t *testing.T) {
+	domain := "conference.con"
+
+	ret := verifier.SuggestDomain(domain)
+	assert.Equal(t, "conference.com", ret)
+}

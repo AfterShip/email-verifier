@@ -34,23 +34,23 @@ func (v *Verifier) SuggestDomain(domain string) string {
 	}
 
 	var localTypo bool
-	closestDomain = domain
+	parts := strings.Split(domain, ".")
+	n := len(parts)
 
 	closestSecondLevelDomain := findClosestDomain(sld, suggestionSecondLevelDomains, secondLevelThreshold)
 	closestTopLevelDomain := findClosestDomain(tld, suggestionTopLevelDomains, topLevelThreshold)
 
 	if closestSecondLevelDomain != "" && closestSecondLevelDomain != sld {
 		localTypo = true
-		closestDomain = strings.ReplaceAll(closestDomain, sld, closestSecondLevelDomain)
-
+		parts[n-2] = closestSecondLevelDomain
 	}
 	if closestTopLevelDomain != "" && closestTopLevelDomain != tld && sld != "" {
 		localTypo = true
-		closestDomain = strings.ReplaceAll(closestDomain, tld, closestTopLevelDomain)
+		parts[n-1] = closestTopLevelDomain
 	}
 
 	if localTypo {
-		return closestDomain
+		return strings.Join(parts, ".")
 	}
 
 	return ""
