@@ -1,6 +1,7 @@
 package emailverifier
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -113,4 +114,21 @@ func TestSuggestionDomainsAreFree(t *testing.T) {
 	for _, domain := range suggestionDomains {
 		assert.True(t, freeDomains[domain], domain)
 	}
+}
+
+// domainOfLength builds a domain exactly n octets long that ends in the
+// mistyped TLD "con", from labels no longer than DNS allows.
+func domainOfLength(n int) string {
+	label := strings.Repeat("a", 63)
+	last := n - 3*(len(label)+1) - len(".con")
+	return label + "." + label + "." + label + "." + strings.Repeat("b", last) + ".con"
+}
+
+func TestSuggestDomain_LengthLimit(t *testing.T) {
+	longest := domainOfLength(maxDomainLength)
+	if len(longest) != 253 {
+		t.Fatalf("test domain is %d octets, want 253", len(longest))
+	}
+	assert.Equal(t, strings.TrimSuffix(longest, ".con")+".com", verifier.SuggestDomain(longest))
+	assert.Empty(t, verifier.SuggestDomain(domainOfLength(maxDomainLength+1)))
 }

@@ -9,10 +9,16 @@ import (
 	"golang.org/x/net/publicsuffix"
 )
 
+// maxDomainLength is the longest domain name DNS can carry, in octets: RFC 1035
+// allows 255 on the wire, which is 253 written out with dots.
+const maxDomainLength = 253
+
 // SuggestDomain checks if domain has a typo and suggests a similar correct domain from metadata,
 // returns a suggestion
 func (v *Verifier) SuggestDomain(domain string) string {
-	if domain == "" {
+	// A name longer than DNS allows cannot exist, so there is nothing to
+	// suggest, and the comparisons below cost time in proportion to it.
+	if domain == "" || len(domain) > maxDomainLength {
 		return ""
 	}
 
