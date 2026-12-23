@@ -266,15 +266,14 @@ func netErrorMessage(err error) (string, bool) {
 // mxLookupError classifies a failed MX lookup. It reads the same structural
 // facts as parseBasicErr, but none of its keywords: the text of a DNS error is
 // mostly the name being looked up, so "blocked" or "unavailable" there would
-// say something about the address's own domain, not about the lookup.
+// say something about the address's own domain, not about the lookup. No text
+// fallback is needed either: CheckMX only ever sees a *net.DNSError, and Go
+// sets IsNotFound on every "no such host" it builds.
 func mxLookupError(err error) *LookupError {
 	errStr := err.Error()
 	msg, ok := netErrorMessage(err)
 	if !ok {
 		msg = errStr
-		if insContains(errStr, "no such host") {
-			msg = ErrNoSuchHost
-		}
 	}
 	return newLookupError(msg, errStr).withCause(err)
 }

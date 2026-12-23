@@ -540,18 +540,13 @@ func TestParseSMTPError_DetailsIsTheReplyNotItsRendering(t *testing.T) {
 
 // The text of a DNS error is mostly the name being looked up, so a keyword in
 // the domain must not decide the message: an MX lookup that fails for
-// mx.blocked.example has not been blocked by anyone.
+// blocked.example has not been blocked by anyone.
 func TestMXLookupErrorIgnoresKeywordsInTheName(t *testing.T) {
 	err := errors.New("lookup blocked.example: unavailable resolver said something odd")
 	le := mxLookupError(err)
 	assert.Equal(t, err.Error(), le.Message)
 	assert.Equal(t, err.Error(), le.Details)
 	require.ErrorIs(t, le, err)
-}
-
-func TestMXLookupErrorKeepsNoSuchHostText(t *testing.T) {
-	err := errors.New("lookup example.invalid: no such host")
-	assert.Equal(t, ErrNoSuchHost, mxLookupError(err).Message)
 }
 
 func TestMXLookupErrorTimeout(t *testing.T) {
