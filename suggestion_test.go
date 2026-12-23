@@ -48,6 +48,13 @@ func TestSuggestDomainOK_SLD(t *testing.T) {
 	assert.Equal(t, "hotmail.aftership", ret)
 }
 
+func TestSuggestDomainOK_TLDInsideSLD(t *testing.T) {
+	domain := "conference.con"
+
+	ret := verifier.SuggestDomain(domain)
+	assert.Equal(t, "conference.com", ret)
+}
+
 func TestSuggestDomainOK_Transposition(t *testing.T) {
 	// Two swapped letters are one edit, so these come closest to gmail.com
 	// and not to a smaller provider one substitution away (tamil.com).

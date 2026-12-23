@@ -28,7 +28,7 @@ func (v *Verifier) IsFreeDomain(domain string) bool {
 
 // IsDisposable checks if domain is a disposable domain
 func (v *Verifier) IsDisposable(domain string) bool {
-	domain = domainToASCII(domain)
+	domain = domainToASCII(strings.ToLower(domain))
 	_, found := disposableSyncDomains.Load(domain)
 	return found
 }

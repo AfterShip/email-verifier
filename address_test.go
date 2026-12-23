@@ -31,3 +31,13 @@ func TestCheckAddressSyntax(t *testing.T) {
 		}
 	}
 }
+
+func TestParseAddress_TrailingDotDomain(t *testing.T) {
+	address := verifier.ParseAddress("exampleuser@Mailinator.com.")
+	if address.Domain != "mailinator.com" {
+		t.Errorf(`got domain %q, want "mailinator.com"`, address.Domain)
+	}
+	if !verifier.IsDisposable(address.Domain) {
+		t.Errorf(`%q should be disposable`, address.Domain)
+	}
+}
