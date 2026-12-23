@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"golang.org/x/net/dns/dnsmessage"
 )
 
 func TestCheckEmailOK_SMTPHostNotExists(t *testing.T) {
@@ -405,4 +406,43 @@ func TestCheckEmail_Disposable_overrideNormalized(t *testing.T) {
 	assert.True(t, verifier.IsDisposable("münchen-disposable.test"))
 	verifier.AddDisposableDomains([]string{"foo-upper.test"})
 	assert.True(t, verifier.IsDisposable("Foo-Upper.test"))
+}
+
+// The MX lookup is the first network step of Verify, so it is where a failing
+// resolver is most often met. It has to be read the way CheckSMTP reads the
+// same failure: a resolver that could not answer is "try again later", the
+// address is not judged, and the *net.DNSError stays reachable.
+func TestVerify_MXLookupServfailIsTryAgainLater(t *testing.T) {
+	f := newFakeDNS(t, nil, dnsmessage.RCodeServerFailure)
+	v := NewVerifier().Resolver(f.resolver())
+
+	ret, err := v.Verify("nobody@example.com")
+	require.Error(t, err)
+	assert.Equal(t, reachableUnknown, ret.Reachable)
+
+	var le *LookupError
+	require.ErrorAs(t, err, &le)
+	assert.Equal(t, ErrTryAgainLater, le.Message)
+	assert.Contains(t, le.Details, "server misbehaving")
+
+	var dnsErr *net.DNSError
+	require.ErrorAs(t, err, &dnsErr)
+	assert.True(t, dnsErr.IsTemporary)
+}
+
+func TestVerify_MXLookupNXDomainIsNoSuchHost(t *testing.T) {
+	f := newFakeDNS(t, nil, dnsmessage.RCodeNameError)
+	v := NewVerifier().Resolver(f.resolver())
+
+	ret, err := v.Verify("nobody@example.com")
+	require.Error(t, err)
+	assert.Equal(t, reachableNo, ret.Reachable)
+
+	var le *LookupError
+	require.ErrorAs(t, err, &le)
+	assert.Equal(t, ErrNoSuchHost, le.Message)
+
+	var dnsErr *net.DNSError
+	require.ErrorAs(t, err, &dnsErr)
+	assert.True(t, dnsErr.IsNotFound)
 }
