@@ -3,10 +3,9 @@ package emailverifier
 // suggestionDomains are the providers a whole domain is compared against:
 // mailcheck.js's default list plus major regional providers, every one of
 // them in free.txt. Earlier entries win a tie, so the biggest come first.
-// Comparing against
-// every free provider instead suggests a small provider for a typo of a big
-// one (gamil.com becomes tamil.com) and turns real domains into other real
-// domains.
+// Comparing against every free provider instead suggests a small provider
+// for a typo of a big one (gamil.com becomes tamil.com) and turns real
+// domains into other real domains.
 var suggestionDomains = []string{
 	"gmail.com",
 	"yahoo.com",
