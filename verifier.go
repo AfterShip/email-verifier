@@ -87,12 +87,11 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 
 	mx, err := v.CheckMX(syntax.Domain)
 	if err != nil {
-		errStr := err.Error()
-		if insContains(errStr, "no such host") {
+		le := mxLookupError(err)
+		if le.Message == ErrNoSuchHost {
 			ret.Reachable = reachableNo
-			return &ret, newLookupError(ErrNoSuchHost, errStr).withCause(err)
 		}
-		return &ret, err
+		return &ret, le
 	}
 	ret.HasMxRecords = mx.HasMXRecord
 
