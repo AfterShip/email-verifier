@@ -24,7 +24,7 @@ func (v *Verifier) ParseAddress(email string) Syntax {
 
 	index := strings.LastIndex(email, "@")
 	username := email[:index]
-	domain := strings.ToLower(email[index+1:])
+	domain := strings.TrimSuffix(strings.ToLower(email[index+1:]), ".")
 
 	return Syntax{
 		Username: username,
