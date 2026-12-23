@@ -263,6 +263,22 @@ func netErrorMessage(err error) (string, bool) {
 	return "", false
 }
 
+// mxLookupError classifies a failed MX lookup. It reads the same structural
+// facts as parseBasicErr, but none of its keywords: the text of a DNS error is
+// mostly the name being looked up, so "blocked" or "unavailable" there would
+// say something about the address's own domain, not about the lookup.
+func mxLookupError(err error) *LookupError {
+	errStr := err.Error()
+	msg, ok := netErrorMessage(err)
+	if !ok {
+		msg = errStr
+		if insContains(errStr, "no such host") {
+			msg = ErrNoSuchHost
+		}
+	}
+	return newLookupError(msg, errStr).withCause(err)
+}
+
 // parseBasicErr parses a basic MX record response and returns
 // a more understandable LookupError
 func parseBasicErr(err error) *LookupError {

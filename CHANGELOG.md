@@ -13,6 +13,7 @@ Unreleased
 * Fix: `AddDisposableDomains` stores domains lowercased and as punycode, and `IsDisposable` lowercases its argument, so a domain added or looked up with capitals or non-ASCII letters is matched [#251](https://github.com/AfterShip/email-verifier/pull/251)
 * Fix: `ParseAddress` strips a trailing dot from the domain, so `user@mailinator.com.` is checked against the disposable list. `Syntax.Domain` no longer keeps the trailing dot [#252](https://github.com/AfterShip/email-verifier/pull/252)
 * Fix: `SuggestDomain` compares a domain only against common providers rather than every free provider, counts two swapped letters as one edit, breaks ties the same way every run, and no longer rewrites a top-level domain that is on the public suffix list, so `gamil.com` is suggested as `gmail.com` and not `tamil.com`, and `yahoo.cl` is left alone [#253](https://github.com/AfterShip/email-verifier/pull/253)
+* Fix: `Verify` classifies a failed MX lookup the way `CheckSMTP` does: a resolver failure is `Try again later` and a timeout is `The connection to the mail server has timed out`, returned as a `*LookupError` instead of the raw `*net.DNSError`, which `errors.As` still reaches
 
 v1.5.0
 ----------
