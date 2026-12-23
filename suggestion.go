@@ -50,8 +50,10 @@ func (v *Verifier) SuggestDomain(domain string) string {
 	closestTopLevelDomain := ""
 	// A top-level domain on the public suffix list is real, whether or not
 	// the list above names it (yahoo.cl, adres.gov.co): only a suffix that
-	// does not exist is a typo.
-	if _, icann := publicsuffix.PublicSuffix(domain); !icann {
+	// does not exist is a typo. PublicSuffix falls back to the last label,
+	// with icann false, only when no rule lists the suffix; a private suffix
+	// such as pages.dev is also icann false, but sits under a real TLD.
+	if ps, icann := publicsuffix.PublicSuffix(domain); !icann && ps == tld {
 		closestTopLevelDomain = findClosestDomain(tld, sortedKeys(suggestionTopLevelDomains), topLevelThreshold)
 	}
 

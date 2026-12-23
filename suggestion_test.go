@@ -100,3 +100,17 @@ func TestSuggestDomainOK_MistypedProviderTLD(t *testing.T) {
 		assert.Equal(t, want, verifier.SuggestDomain(domain), domain)
 	}
 }
+
+func TestSuggestDomainOK_PrivateSuffixTLD(t *testing.T) {
+	// pages.dev is a private suffix, so PublicSuffix reports icann false,
+	// but .dev is real and must not become .de.
+	for _, domain := range []string{"x.pages.dev", "foo.github.io"} {
+		assert.Empty(t, verifier.SuggestDomain(domain), domain)
+	}
+}
+
+func TestSuggestionDomainsAreFree(t *testing.T) {
+	for _, domain := range suggestionDomains {
+		assert.True(t, freeDomains[domain], domain)
+	}
+}
