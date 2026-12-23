@@ -3,6 +3,7 @@ package emailverifier
 import (
 	"fmt"
 	"net"
+	"strings"
 	"time"
 )
 
@@ -121,6 +122,7 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 // AddDisposableDomains adds additional domains as disposable domains.
 func (v *Verifier) AddDisposableDomains(domains []string) *Verifier {
 	for _, d := range domains {
+		d = domainToASCII(strings.ToLower(d))
 		additionalDisposableDomains.Store(d, struct{}{})
 		disposableSyncDomains.Store(d, struct{}{})
 	}
