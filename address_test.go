@@ -47,7 +47,7 @@ func TestIsAddressValid_DomainLabels(t *testing.T) {
 		{"user@xn--e1afmkfd.xn--p1ai", true},
 		{"abc@доменное.com", true},
 		{"user@пример.рф", true},
-		{"user@例え.jp", true},
+		{"user@例え.jp", true}, //nolint:gosmopolitan // deliberate non-ASCII IDN input
 		{"user@example.com.", true},
 		{"user~tag@example.com", true},
 		{"first.last@example.com", true},
