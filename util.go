@@ -30,7 +30,7 @@ func domainToASCII(domain string) string {
 
 }
 
-// callJobFuncWithParams convert jobFunc and prams to a specific function and call it
+// callJobFuncWithParams converts jobFunc and params to a specific function and calls it
 func callJobFuncWithParams(jobFunc interface{}, params []interface{}) []reflect.Value {
 	typ := reflect.TypeOf(jobFunc)
 	if typ.Kind() != reflect.Func {

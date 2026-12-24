@@ -19,7 +19,7 @@ import (
 
 // SMTP stores all information for SMTP verification lookup
 type SMTP struct {
-	HostExists  bool `json:"host_exists"` // is the host exists?
+	HostExists  bool `json:"host_exists"` // does the host exist?
 	FullInbox   bool `json:"full_inbox"`  // is the email account's inbox full?
 	CatchAll    bool `json:"catch_all"`   // does the domain have a catch-all email address?
 	Deliverable bool `json:"deliverable"` // can send an email to the email server?
@@ -119,8 +119,8 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 	ret.CatchAll = true
 
 	if v.catchAllCheckEnabled {
-		// Checks the deliver ability of a randomly generated address in
-		// order to verify the existence of a catch-all and etc.
+		// Checks the deliverability of a randomly generated address in
+		// order to verify the existence of a catch-all, etc.
 		randomEmail := GenerateRandomEmail(domain)
 		if err = client.Rcpt(randomEmail); err != nil {
 			// The server said something, but not necessarily about the address.
@@ -132,8 +132,8 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 					ret.FullInbox = true
 				case ErrNotAllowed:
 					ret.Disabled = true
-				// If The client typically receives a `550 5.1.1` code as a reply to RCPT TO command,
-				// In most cases, this is because the recipient address does not exist.
+				// If the client typically receives a `550 5.1.1` code as a reply to RCPT TO command,
+				// in most cases, this is because the recipient address does not exist.
 				case ErrServerUnavailable:
 					ret.CatchAll = false
 					catchAll = catchAllRefused
