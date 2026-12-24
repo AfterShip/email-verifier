@@ -15,6 +15,7 @@ Unreleased
 * Fix: `SuggestDomain` compares a domain only against common providers rather than every free provider, counts two swapped letters as one edit, breaks ties the same way every run, and no longer rewrites a top-level domain that is on the public suffix list, so `gamil.com` is suggested as `gmail.com` and not `tamil.com`, and `yahoo.cl` is left alone [#253](https://github.com/AfterShip/email-verifier/pull/253)
 * Fix: `Verify` returns a failed MX lookup as a `*LookupError` classified like `CheckSMTP` since #242, so SERVFAIL is `Try again later`, rather than the raw `*net.DNSError`; use `errors.As`, not a type assertion, to reach the cause [#254](https://github.com/AfterShip/email-verifier/pull/254)
 * Fix: `ParseAddress` and `IsAddressValid` reject an address longer than 254 octets, the limit RFC 3696 erratum 1690 gives, and `SuggestDomain` skips a domain longer than the 253 octets DNS allows. A megabyte-long domain passed the syntax check and cost `SuggestDomain` most of a second [#255](https://github.com/AfterShip/email-verifier/pull/255)
+* Fix: `IsAddressValid` and `ParseAddress` reject a domain with `.` or `~` inside a label, such as `user@exa..mple.com`, which passed while `user@example..com` did not; `Verify` now reports such an address as invalid syntax instead of looking up its MX [#256](https://github.com/AfterShip/email-verifier/pull/256)
 
 v1.5.0
 ----------

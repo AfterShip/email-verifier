@@ -33,6 +33,43 @@ func TestCheckAddressSyntax(t *testing.T) {
 	}
 }
 
+func TestIsAddressValid_DomainLabels(t *testing.T) {
+	tests := []struct {
+		mail  string
+		valid bool
+	}{
+		// valid addresses must keep passing
+		{"user@example.com", true},
+		{"user@sub.example.co.uk", true},
+		{"user@my-domain.com", true},
+		{"user@a.b.com", true},
+		{"user@123.example.com", true},
+		{"user@xn--e1afmkfd.xn--p1ai", true},
+		{"abc@доменное.com", true},
+		{"user@пример.рф", true},
+		{"user@例え.jp", true}, //nolint:gosmopolitan // deliberate non-ASCII IDN input
+		{"user@example.com.", true},
+		{"user~tag@example.com", true},
+		{"first.last@example.com", true},
+		// '.' or '~' inside a label
+		{"user@exa..mple.com", false},
+		{"user@ex~ample.com", false},
+		{"user@example.co..uk", false},
+		{"user@example.c~m", false},
+		{"user@дом..ен.com", false},
+		{"user@дом~ен.com", false},
+		// empty labels
+		{"user@example..com", false},
+		{"user@.example.com", false},
+		{"user@example.com..", false},
+	}
+	for _, tc := range tests {
+		if got := IsAddressValid(tc.mail); got != tc.valid {
+			t.Errorf("IsAddressValid(%q) = %v, want %v", tc.mail, got, tc.valid)
+		}
+	}
+}
+
 func TestParseAddress_TrailingDotDomain(t *testing.T) {
 	address := verifier.ParseAddress("exampleuser@Mailinator.com.")
 	if address.Domain != "mailinator.com" {
