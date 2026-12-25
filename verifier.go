@@ -94,6 +94,11 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 		return &ret, le
 	}
 	ret.HasMxRecords = mx.HasMXRecord
+	nullMX := isNullMX(mx.Records)
+	if nullMX {
+		// As definite as a domain that does not exist, with or without the SMTP check.
+		ret.Reachable = reachableNo
+	}
 
 	smtp, catchAll, err := v.checkSMTP(syntax.Domain, syntax.Username)
 
@@ -105,7 +110,9 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 	if err != nil {
 		return &ret, err
 	}
-	ret.Reachable = v.calculateReachable(smtp, catchAll)
+	if !nullMX {
+		ret.Reachable = v.calculateReachable(smtp, catchAll)
+	}
 
 	if v.gravatarCheckEnabled {
 		gravatar, err := v.CheckGravatar(email)
