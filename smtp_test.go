@@ -9,6 +9,7 @@ import (
 	"net/smtp"
 	"net/textproto"
 	"net/url"
+	"os"
 	"strings"
 	"sync/atomic"
 	"syscall"
@@ -21,12 +22,24 @@ import (
 	"golang.org/x/net/proxy"
 )
 
+// requireLiveSMTP skips a test that talks to a real mail server unless
+// EMAIL_VERIFIER_LIVE_SMTP=1. Outbound port 25 is blocked on most networks and on
+// some CI runners, where these tests fail whatever the code does.
+func requireLiveSMTP(t *testing.T) {
+	t.Helper()
+	if os.Getenv("EMAIL_VERIFIER_LIVE_SMTP") != "1" {
+		t.Skip("set EMAIL_VERIFIER_LIVE_SMTP=1 to run tests against real mail servers")
+	}
+}
+
 func TestCheckSMTPUnSupportedVendor(t *testing.T) {
 	err := verifier.EnableAPIVerifier("unsupported_vendor")
 	assert.Error(t, err)
 }
 
 func TestCheckSMTPOK_HostExists(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "github.com"
 
 	smtp, err := verifier.CheckSMTP(domain, "")
@@ -41,6 +54,8 @@ func TestCheckSMTPOK_HostExists(t *testing.T) {
 }
 
 func TestCheckSMTPOK_CatchAllHost(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "gmail.com"
 
 	smtp, err := verifier.CheckSMTP(domain, "")
@@ -55,6 +70,8 @@ func TestCheckSMTPOK_CatchAllHost(t *testing.T) {
 }
 
 func TestCheckSMTPOK_NoCatchAllHost(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "gmail.com"
 
 	smtp, err := verifier.CheckSMTP(domain, "")
@@ -69,6 +86,8 @@ func TestCheckSMTPOK_NoCatchAllHost(t *testing.T) {
 }
 
 func TestCheckSMTPOK_NoCatchAllHostCatchAllCheckDisabled(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "gmail.com"
 
 	var verifier = NewVerifier().EnableSMTPCheck().DisableCatchAllCheck()
@@ -84,6 +103,8 @@ func TestCheckSMTPOK_NoCatchAllHostCatchAllCheckDisabled(t *testing.T) {
 }
 
 func TestCheckSMTPOK_UpdateFromEmail(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "github.com"
 	verifier.FromEmail("from@email.top")
 
@@ -100,6 +121,8 @@ func TestCheckSMTPOK_UpdateFromEmail(t *testing.T) {
 }
 
 func TestCheckSMTPOK_UpdateHelloName(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "github.com"
 	verifier.HelloName("email.top")
 
@@ -116,6 +139,8 @@ func TestCheckSMTPOK_UpdateHelloName(t *testing.T) {
 }
 
 func TestCheckSMTPOK_WithNoExistUsername(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "github.com"
 	username := "testing"
 
@@ -150,6 +175,8 @@ func TestCheckSMTPOK_HostNotExists(t *testing.T) {
 }
 
 func TestNewSMTPClientOK(t *testing.T) {
+	requireLiveSMTP(t)
+
 	domain := "gmail.com"
 	timeout := 5 * time.Second
 	ret, _, err := newSMTPClient(domain, "", net.DefaultResolver, timeout, timeout)
@@ -594,6 +621,13 @@ func TestNewSMTPClientDialsTheResolvedMXHostOnTheSMTPPort(t *testing.T) {
 // and the address probe can be driven independently. Returns the listener address.
 func fakeSMTP(t *testing.T, randReply, userReply string) string {
 	t.Helper()
+	return recordingFakeSMTP(t, randReply, userReply, func(string) {})
+}
+
+// recordingFakeSMTP is fakeSMTP that also passes each command line it reads to
+// onCommand, before replying to it.
+func recordingFakeSMTP(t *testing.T, randReply, userReply string, onCommand func(string)) string {
+	t.Helper()
 	var lc net.ListenConfig
 	ln, err := lc.Listen(context.Background(), "tcp", "127.0.0.1:0")
 	if err != nil {
@@ -607,13 +641,13 @@ func fakeSMTP(t *testing.T, randReply, userReply string) string {
 			if err != nil {
 				return
 			}
-			go serveFakeSMTP(conn, randReply, userReply)
+			go serveFakeSMTP(conn, randReply, userReply, onCommand)
 		}
 	}()
 	return ln.Addr().String()
 }
 
-func serveFakeSMTP(conn net.Conn, randReply, userReply string) {
+func serveFakeSMTP(conn net.Conn, randReply, userReply string, onCommand func(string)) {
 	defer conn.Close()
 	br := bufio.NewReader(conn)
 	fmt.Fprint(conn, "220 fake ESMTP ready\r\n")
@@ -622,6 +656,7 @@ func serveFakeSMTP(conn net.Conn, randReply, userReply string) {
 		if err != nil {
 			return
 		}
+		onCommand(strings.TrimSpace(line))
 		command := strings.ToUpper(strings.TrimSpace(line))
 		switch {
 		case strings.HasPrefix(command, "EHLO"):
@@ -697,4 +732,64 @@ func TestCheckSMTP_AgainstAFakeServer(t *testing.T) {
 			assert.Equal(tt, c.wantDeliverable, res.Deliverable)
 		})
 	}
+}
+
+// Without a username only the catch-all probe asks about an address, and
+// DisableCatchAllCheck turns that off too.
+func TestCheckSMTP_SendsTheConfiguredCommands(t *testing.T) {
+	cases := []struct {
+		name         string
+		configure    func(*Verifier)
+		wantRcpt     int
+		wantCatchAll bool
+	}{
+		{"catch-all check enabled", func(*Verifier) {}, 1, false},
+		{"catch-all check disabled", func(v *Verifier) { v.DisableCatchAllCheck() }, 0, true},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(tt *testing.T) {
+			commands := make(chan string, 16)
+			addr := recordingFakeSMTP(tt, "550 5.1.1 no such user", "250 OK", func(line string) { commands <- line })
+			v := verifierAgainst(addr).HelloName("hello.example").FromEmail("from@sender.example")
+			c.configure(v)
+
+			res, err := v.CheckSMTP("example.com", "")
+			require.NoError(tt, err)
+			assert.Equal(tt, &SMTP{HostExists: true, CatchAll: c.wantCatchAll}, res)
+
+			// Every command was answered before CheckSMTP returned, so all are here.
+			require.Len(tt, commands, 2+c.wantRcpt)
+			assert.Equal(tt, "EHLO hello.example", <-commands)
+			assert.Contains(tt, <-commands, "MAIL FROM:<from@sender.example>")
+			for range c.wantRcpt {
+				assert.Contains(tt, <-commands, "RCPT TO:<")
+			}
+		})
+	}
+}
+
+type fixedAddrDialer struct{ addr string }
+
+func (d fixedAddrDialer) Dial(network, _ string) (net.Conn, error) {
+	var dialer net.Dialer
+	return dialer.DialContext(context.Background(), network, d.addr)
+}
+
+// A proxy is the one way to a session on a port other than 25.
+func TestNewSMTPClient_ReturnsASessionWithOneOfTheMXHosts(t *testing.T) {
+	proxy.RegisterDialerType("emailverifierfixed", func(u *url.URL, _ proxy.Dialer) (proxy.Dialer, error) {
+		return fixedAddrDialer{addr: u.Host}, nil
+	})
+	hosts := []string{"mx1.example.com.", "mx2.example.com."}
+	f := newFakeDNS(t, hosts, dnsmessage.RCodeSuccess)
+	proxyURI := "emailverifierfixed://" + fakeSMTP(t, "250 OK", "250 OK")
+	timeout := 5 * time.Second
+
+	client, mx, err := newSMTPClient("example.com", proxyURI, f.resolver(), timeout, timeout)
+	require.NoError(t, err)
+	defer client.Close()
+
+	assert.Contains(t, hosts, mx.Host)
+	require.NoError(t, client.Hello("hello.example"))
 }
