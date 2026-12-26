@@ -180,6 +180,11 @@ func newSMTPClient(domain, proxyURI string, resolver *net.Resolver, connectTimeo
 		// Err* constants in error.go.
 		return nil, nil, errors.New("No MX records found") //nolint:staticcheck // ST1005
 	}
+	if isNullMX(mxRecords) {
+		// There is no host to dial. Reported as not found, which is also what
+		// looking up "." would give.
+		return nil, nil, &net.DNSError{Err: "no such host: null MX, the domain accepts no mail", Name: domain, IsNotFound: true}
+	}
 	// Create a channel for receiving response from
 	ch := make(chan interface{}, 1)
 	selectedMXCh := make(chan *net.MX, 1)

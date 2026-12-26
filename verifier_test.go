@@ -446,3 +446,38 @@ func TestVerify_MXLookupNXDomainIsNoSuchHost(t *testing.T) {
 	require.ErrorAs(t, err, &dnsErr)
 	assert.True(t, dnsErr.IsNotFound)
 }
+
+// example.com publishes a null MX (RFC 7505), which says that it accepts no mail.
+func TestVerify_NullMX(t *testing.T) {
+	f := newFakeDNS(t, []string{"."}, dnsmessage.RCodeSuccess)
+	v := NewVerifier().Resolver(f.resolver())
+
+	mx, err := v.CheckMX("example.com")
+	require.NoError(t, err)
+	assert.False(t, mx.HasMXRecord)
+	assert.Len(t, mx.Records, 1)
+
+	ret, err := v.Verify("nobody@example.com")
+	require.NoError(t, err)
+	assert.False(t, ret.HasMxRecords)
+	assert.Equal(t, reachableNo, ret.Reachable)
+
+	ret, err = v.EnableSMTPCheck().Verify("nobody@example.com")
+	assert.False(t, ret.HasMxRecords)
+	assert.Equal(t, reachableNo, ret.Reachable)
+	var le *LookupError
+	require.ErrorAs(t, err, &le)
+	assert.Equal(t, ErrNoSuchHost, le.Message)
+	assert.Contains(t, le.Details, "null MX")
+}
+
+func TestVerify_OrdinaryMXIsNotNull(t *testing.T) {
+	for _, hosts := range [][]string{{"mail.example.com."}, {".", "mail.example.com."}} {
+		f := newFakeDNS(t, hosts, dnsmessage.RCodeSuccess)
+
+		ret, err := NewVerifier().Resolver(f.resolver()).Verify("nobody@example.com")
+		require.NoError(t, err)
+		assert.True(t, ret.HasMxRecords)
+		assert.Equal(t, reachableUnknown, ret.Reachable)
+	}
+}
