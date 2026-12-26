@@ -132,8 +132,8 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 					ret.FullInbox = true
 				case ErrNotAllowed:
 					ret.Disabled = true
-				// If the client typically receives a `550 5.1.1` code as a reply to RCPT TO command,
-				// in most cases, this is because the recipient address does not exist.
+				// The client typically receives a `550 5.1.1` code as a reply to the RCPT TO command;
+				// in most cases this is because the recipient address does not exist.
 				case ErrServerUnavailable:
 					ret.CatchAll = false
 					catchAll = catchAllRefused
