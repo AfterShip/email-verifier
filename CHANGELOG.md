@@ -3,6 +3,7 @@
 Unreleased
 ----------
 * Fix: A null MX (RFC 7505), with which a domain such as `example.com` says that it accepts no mail, no longer counts as an MX record. `CheckMX` returns `HasMXRecord: false`, and `Verify` returns `HasMxRecords: false` and `Reachable` `no` [#259](https://github.com/AfterShip/email-verifier/pull/259)
+* Internal: The tests that need outbound port 25 are skipped unless `EMAIL_VERIFIER_LIVE_SMTP=1`, so `make test` passes where the port is blocked. `make test-live` and a weekly workflow run them [#261](https://github.com/AfterShip/email-verifier/pull/261)
 
 v1.6.0
 ----------
