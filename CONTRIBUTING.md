@@ -51,3 +51,5 @@ Run `go build`
 ### Testing
 
 Run `make test`
+
+Tests against real mail servers are skipped by default. If your network allows outbound port 25, run them too with `make test-live`
