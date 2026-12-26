@@ -37,7 +37,7 @@ type Result struct {
 	Disposable   bool      `json:"disposable"`     // is this a DEA (disposable email address)
 	RoleAccount  bool      `json:"role_account"`   // is account a role-based account
 	Free         bool      `json:"free"`           // is domain a free email domain
-	HasMxRecords bool      `json:"has_mx_records"` // whether or not MX-Records for the domain
+	HasMxRecords bool      `json:"has_mx_records"` // whether or not MX-Records for the domain; false for a null MX
 }
 
 // init loads disposable_domain meta data to disposableSyncDomains which are safe for concurrent use
@@ -94,6 +94,11 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 		return &ret, le
 	}
 	ret.HasMxRecords = mx.HasMXRecord
+	nullMX := isNullMX(mx.Records)
+	if nullMX {
+		// As definite as a domain that does not exist, with or without the SMTP check.
+		ret.Reachable = reachableNo
+	}
 
 	smtp, catchAll, err := v.checkSMTP(syntax.Domain, syntax.Username)
 
@@ -105,7 +110,9 @@ func (v *Verifier) Verify(email string) (*Result, error) {
 	if err != nil {
 		return &ret, err
 	}
-	ret.Reachable = v.calculateReachable(smtp, catchAll)
+	if !nullMX {
+		ret.Reachable = v.calculateReachable(smtp, catchAll)
+	}
 
 	if v.gravatarCheckEnabled {
 		gravatar, err := v.CheckGravatar(email)
