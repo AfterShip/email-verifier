@@ -37,7 +37,7 @@ type Result struct {
 	Disposable   bool      `json:"disposable"`     // is this a DEA (disposable email address)
 	RoleAccount  bool      `json:"role_account"`   // is account a role-based account
 	Free         bool      `json:"free"`           // is domain a free email domain
-	HasMxRecords bool      `json:"has_mx_records"` // whether or not MX-Records for the domain
+	HasMxRecords bool      `json:"has_mx_records"` // whether or not MX-Records for the domain; false for a null MX
 }
 
 // init loads disposable_domain meta data to disposableSyncDomains which are safe for concurrent use
