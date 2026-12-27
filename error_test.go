@@ -555,3 +555,30 @@ func TestMXLookupErrorTimeout(t *testing.T) {
 	assert.Equal(t, ErrTimeout, le.Message)
 	assert.Equal(t, err.Error(), le.Details)
 }
+
+func TestParseBasicErr_NetworkErrorsBeforeBlockedKeywords(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want string
+	}{
+		{
+			name: "dial lookup no such host with blocked keyword in hostname",
+			err:  errors.New("dial tcp: lookup mx.unblocked.dev: no such host"),
+			want: ErrNoSuchHost,
+		},
+		{
+			name: "dial timeout with blocked keyword in hostname",
+			err:  errors.New("dial tcp: lookup mx.unblocked.dev: i/o timeout"),
+			want: ErrTimeout,
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(tt *testing.T) {
+			le := ParseSMTPError(tc.err)
+			require.NotNil(tt, le)
+			assert.Equal(tt, tc.want, le.Message)
+		})
+	}
+}
