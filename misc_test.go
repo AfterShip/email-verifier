@@ -209,10 +209,9 @@ func TestIsDisposableDomain_True(t *testing.T) {
 }
 
 func TestIsDisposableDomain_False(t *testing.T) {
-	domain := "gmail.com"
-
-	isDisposable := verifier.IsDisposable(domain)
-	assert.False(t, isDisposable)
+	for _, domain := range []string{"gmail.com", "xmail.com"} {
+		assert.False(t, verifier.IsDisposable(domain), "domain %s should not be disposable", domain)
+	}
 }
 
 func TestIsRoleAccount_True(t *testing.T) {

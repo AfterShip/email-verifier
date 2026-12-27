@@ -72465,7 +72465,6 @@ var disposableDomains = map[string]bool {
 	"xlxe.pl": true,
 	"xlzdroj.ru": true,
 	"xm.spymail.one": true,
-	"xmail.com": true,
 	"xmail.edu": true,
 	"xmail.org": true,
 	"xmail2.net": true,
