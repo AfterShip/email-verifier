@@ -7,9 +7,15 @@ const (
 
 	smtpPort = ":25"
 
-	reachableYes     = "yes"
-	reachableNo      = "no"
-	reachableUnknown = "unknown"
+	// The values Result.Reachable can take. Callers can compare against these
+	// instead of the string literals.
+	ReachableYes     = "yes"
+	ReachableNo      = "no"
+	ReachableUnknown = "unknown"
+
+	reachableYes     = ReachableYes
+	reachableNo      = ReachableNo
+	reachableUnknown = ReachableUnknown
 
 	alphanumeric = "abcdefghijklmnopqrstuvwxyz0123456789"
 
