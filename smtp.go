@@ -128,12 +128,7 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 			catchAll = catchAllInconclusive
 			if e := ParseSMTPError(err); e != nil {
 				switch e.Message {
-				case ErrFullInbox:
-					ret.FullInbox = true
-				case ErrNotAllowed:
-					ret.Disabled = true
-				// The client typically receives a `550 5.1.1` code as a reply to the RCPT TO command;
-				// in most cases this is because the recipient address does not exist.
+				// A 550 5.1.1 response usually means the recipient does not exist.
 				case ErrServerUnavailable:
 					ret.CatchAll = false
 					catchAll = catchAllRefused
@@ -161,6 +156,13 @@ func (v *Verifier) checkSMTP(domain, username string) (*SMTP, catchAllOutcome, e
 
 	if err = client.Rcpt(email); err == nil {
 		ret.Deliverable = true
+	} else if e := ParseSMTPError(err); e != nil {
+		switch e.Message {
+		case ErrFullInbox:
+			ret.FullInbox = true
+		case ErrNotAllowed:
+			ret.Disabled = true
+		}
 	}
 
 	return &ret, catchAll, nil
