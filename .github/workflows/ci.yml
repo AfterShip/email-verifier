@@ -17,7 +17,7 @@ jobs:
     permissions:
       contents: read
 
-    runs-on: ubuntu-latest
+    runs-on: as-arc-runner
 
     steps:
 
@@ -45,7 +45,7 @@ jobs:
     permissions:
       contents: read
 
-    runs-on: ubuntu-latest
+    runs-on: as-arc-runner
     strategy:
       matrix:
         # The three most recent Go releases, which is what this module supports.
