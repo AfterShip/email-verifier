@@ -1,0 +1,29 @@
+name: Live SMTP
+
+# Tests against real mail servers. Kept out of CI Actions because some runners
+# cannot reach port 25, which fails these tests whatever the code does.
+on:
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Live SMTP
+    permissions:
+      contents: read
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout Code Base
+        uses: actions/checkout@v7
+
+      - name: Install Go
+        uses: actions/setup-go@v7
+        with:
+          go-version: '1.27.x'
+
+      - name: Test
+        run: make test-live
