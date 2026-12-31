@@ -292,12 +292,12 @@ func parseBasicErr(err error) *LookupError {
 
 	// Return a more understandable error
 	switch {
-	case insContains(errStr, blockedKeywords...):
-		return newLookupError(ErrBlocked, errStr)
 	case insContains(errStr, "timeout"):
 		return newLookupError(ErrTimeout, errStr)
 	case insContains(errStr, "no such host"):
 		return newLookupError(ErrNoSuchHost, errStr)
+	case insContains(errStr, blockedKeywords...):
+		return newLookupError(ErrBlocked, errStr)
 	case insContains(errStr, "unavailable"):
 		return newLookupError(ErrServerUnavailable, errStr)
 	default:

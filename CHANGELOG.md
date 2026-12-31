@@ -8,6 +8,7 @@ Unreleased
 * Fix: `IsAddressValid` and `ParseAddress` reject an unescaped quote inside a quoted local part, so `"a"@evil.com,"b"@example.com` no longer passes as one address [#263](https://github.com/AfterShip/email-verifier/pull/263)
 * Fix: `IsFreeDomain` ignores case, as `IsDisposable` does, so `GMAIL.COM` is reported as free [#264](https://github.com/AfterShip/email-verifier/pull/264)
 * Fix: `EnableAutoUpdateDisposable` keeps the current list when the download has no domains; a body of `[]` used to remove every one. Downloaded domains are normalized as `AddDisposableDomains` does [#267](https://github.com/AfterShip/email-verifier/pull/267)
+* Fix: `parseBasicErr` checks `timeout` and `no such host` before blocked-keyword substrings, so flattened dial errors whose hostnames contain a blocked keyword (such as `unblocked.dev`) are not misclassified as `ErrBlocked` [#266](https://github.com/AfterShip/email-verifier/pull/266)
 
 v1.6.0
 ----------
