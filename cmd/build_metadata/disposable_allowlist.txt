@@ -17,3 +17,38 @@
 # six in a regeneration on 2026-09-30 (disposable/disposable-email-domains
 # 0b607ff). That was not a targeted fix, so they may come back; add them again
 # if they do.
+
+# Companies on Google Workspace, where no one outside can get an address.
+# Listed by castle/disposable-email-domains.
+grovane.com
+oceanz.tech
+performanceairhc.com
+
+# Companies, a school and a charity with their own site, whose mail is hosted
+# on Google Workspace or Microsoft 365. All but mariascloset.org, which
+# 7c/fakefilter lists, come from martenson/disposable-email-domains.
+# atomauto.vn and mariascloset.org were seen on disposable-mail services in
+# 2026, up to October and February; by December their mail went to Google.
+atomauto.vn
+dhm.ro
+ige.es
+kopagas.com
+mariascloset.org
+stanfordujjain.com
+tualias.com
+yep.it
+zumpul.com
+
+# Their own sites show who they are. In 2016 martenson/disposable-email-domains
+# had a subdomain or two of each, such as k.avls.pt, and commit 61ae67a cut them
+# all to the parent domain. ige.es and dhm.ro above came the same way.
+avls.pt
+coza.ro
+dab.ro
+hpc.tw
+icx.ro
+incq.com
+irc.so
+tic.ec
+ubm.md
+yodx.ro

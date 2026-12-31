@@ -89,6 +89,9 @@ func TestGeneratedMetadataMatchesSources(t *testing.T) {
 // constant points at. It was not: the script built from tompec while this
 // pointed at disposable/, lists sharing only 37585 of tompec's 133602
 // entries, so turning auto-update on dropped 96017 domains and added 37679.
+//
+// The generated list is now the part of that list which a trusted source vouches
+// for, so a refresh adds the rest back, and drops only what upstream has dropped.
 func TestUpdateScriptFetchesTheDisposableDataURL(t *testing.T) {
 	script, err := os.ReadFile("cmd/build_metadata/update.sh")
 	require.NoError(t, err)
@@ -201,6 +204,25 @@ func TestCheckNotFreeDomain_False(t *testing.T) {
 
 	isFreeDomain := verifier.IsFreeDomain(domain)
 	assert.False(t, isFreeDomain)
+}
+
+// The upstream list takes in lists that rarely remove anything, and with them
+// came companies and mail providers. disposable_sources.txt keeps those out.
+func TestGeneratedDisposableDomainsComeFromTrustedSources(t *testing.T) {
+	for _, domain := range []string{
+		"xmail.com", "yandex.net", "wanadoo.com", "compaq.com", "24hourfitness.com",
+		"directbox.com", "e-mail.de", "oceanz.tech", "kancelariasutor.pl", "tualias.com", "ige.es", "avls.pt",
+	} {
+		assert.Falsef(t, disposableDomains[domain], "%s is not a disposable domain", domain)
+	}
+
+	for _, domain := range []string{
+		"mailinator.com", "guerrillamail.com", "yopmail.com", "10minutemail.com", "temp-mail.org",
+		// From disposable_extra.txt.
+		"temporarymail.com", "scavon.cfd",
+	} {
+		assert.Truef(t, disposableDomains[domain], "%s is a disposable domain", domain)
+	}
 }
 
 func TestIsDisposableDomain_True(t *testing.T) {

@@ -41,6 +41,7 @@
 30minutesmail.com
 3126.com
 321media.com
+33mail.com
 37.com
 3ammagazine.com
 3dmail.com
@@ -699,7 +700,6 @@ discoverymail.com
 disinfo.net
 disney.ne.jp
 disposable.com
-dm.w3internet.co.uk
 dmailman.com
 dmv.com
 dnainternet.net
@@ -940,7 +940,6 @@ fire-brigade.com
 fireman.net
 fishburne.org
 fishfuse.com
-flashbox.5july.org
 flashcom.net
 flashemail.com
 flashmail.com
@@ -1711,7 +1710,6 @@ mail.hitthebeach.com
 mail.htl22.at
 mail.kmsp.com
 mail.md
-mail.misterpinball.de
 mail.nu
 mail.org.uk
 mail.pf
@@ -3098,10 +3096,8 @@ mekhong.com
 melodymail.com
 meloo.com
 members.student.com
-merda.flu.cc
 merda.igg.biz
 merda.nut.cc
-merda.usa.cc
 mesh.ad.jp
 message.hu
 message.myspace.com
@@ -3210,6 +3206,7 @@ nafe.com
 nagpal.net
 nakedgreens.com
 name.com
+nameplanet.com
 nandomail.com
 naplesnews.net
 naseej.com
@@ -3377,6 +3374,7 @@ onmilwaukee.com
 onobox.com
 onvillage.com
 op.pl
+opayq.com
 openmailbox.org
 operafan.com
 operamail.com
@@ -3705,6 +3703,7 @@ sabreshockey.com
 sacbeemail.com
 saeuferleber.de
 safarimail.com
+safe-mail.net
 safrica.com
 sagra.lu
 sags-per-mail.de
@@ -3806,7 +3805,6 @@ slamdunkfan.com
 slingshot.com
 slo.net
 slotter.com
-smap.4nmv.ru
 smapxsmap.net
 smileyface.comsmithemail.net
 smoothmail.com
@@ -3814,9 +3812,11 @@ sms.at
 snail-mail.ney
 snakebite.com
 sndt.net
+sneakemail.com
 snet.net
 snip.net
 sniper.hu
+snkmail.com
 snoopymail.com
 snowboarding.com
 snowdonia.net
@@ -3852,8 +3852,9 @@ spacemart.com
 spacetowns.com
 spacewar.com
 spainmail.com
-spam.2012-2016.ru
 spameater.com
+spameater.org
+spamex.com
 spartapiet.com
 spazmail.com
 speedemail.net
@@ -3907,6 +3908,7 @@ studentcenter.org
 subnetwork.com
 subram.com
 sudanmail.net
+sudomail.com
 suhabi.com
 suisse.org
 sukhumvit.net
@@ -4190,6 +4192,7 @@ universal.pt
 uno.ee
 uno.it
 unofree.it
+unomail.com
 unterderbruecke.de
 uol.com.ar
 uol.com.br
@@ -4210,7 +4213,6 @@ usa.net
 usaaccess.net
 usanetmail.com
 usermail.com
-username.e4ward.com
 usit.net
 usma.net
 usmc.net
@@ -4326,7 +4328,6 @@ wheelweb.com
 whipmail.com
 whoever.com
 whoopymail.com
-whtjddn.33mail.com
 wi.rr.com
 wi.twcbc.com
 wickedmail.com
@@ -4376,7 +4377,6 @@ wrongmail.com
 wtvhmail.com
 wwdg.com
 www.com
-www.e4ward.com
 www2000.net
 wx88.net
 wxs.net
@@ -4507,7 +4507,6 @@ zeeks.com
 zeepost.nl
 zensearch.net
 zhaowei.net
-zhouemail.510520.org
 ziggo.nl
 zionweb.org
 zip.net
