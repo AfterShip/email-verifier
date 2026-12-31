@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 )
 
@@ -43,9 +44,21 @@ func updateDisposableDomains(source string) error {
 		return err
 	}
 
-	newDomains := make(map[string]struct{})
+	// Store entries the way IsDisposable looks them up (lowercase, IDNA,
+	// no trailing dot); an upstream entry spelled any other way would
+	// otherwise replace the baked-in spelling with one nothing can match.
+	newDomains := make(map[string]struct{}, len(domains))
 	for _, v := range domains {
-		newDomains[v] = struct{}{}
+		v = domainToASCII(strings.TrimSuffix(strings.ToLower(strings.TrimSpace(v)), "."))
+		if v != "" {
+			newDomains[v] = struct{}{}
+		}
+	}
+
+	// An empty list is the same "no update" signal as an empty body,
+	// which returns above; it must not wipe the baked-in domains.
+	if len(newDomains) == 0 {
+		return nil
 	}
 
 	// clear up invalid disposable domains
@@ -57,7 +70,7 @@ func updateDisposableDomains(source string) error {
 	})
 
 	// update new domain data
-	for _, d := range domains {
+	for d := range newDomains {
 		disposableSyncDomains.Store(d, struct{}{})
 	}
 

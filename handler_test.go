@@ -232,3 +232,38 @@ func TestUpdateDisposableDomains_WrongResponse(t *testing.T) {
 	err := updateDisposableDomains(disposableDataURL)
 	require.EqualError(t, err, "invalid character 'e' in literal true (expecting 'r')")
 }
+
+// An empty (or all-blank) upstream response must not wipe the baked-in
+// list: an empty body is already treated as "no update", and "[]"/"null"
+// is the same signal spelled as JSON.
+func TestUpdateDisposableDomainsEmptyListKeepsExisting(t *testing.T) {
+	restoreDisposableDomains(t)
+	require.True(t, verifier.IsDisposable("mailinator.com"))
+
+	for _, body := range []string{`[]`, `null`, `["", "  "]`} {
+		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			fmt.Fprint(w, body)
+		}))
+		err := updateDisposableDomains(srv.URL)
+		srv.Close()
+		require.NoError(t, err, body)
+		assert.True(t, verifier.IsDisposable("mailinator.com"), body)
+	}
+}
+
+// Fetched entries are stored the way IsDisposable looks them up (lowercase,
+// IDNA, no trailing dot), so an upstream entry spelled "MAILINATOR.COM."
+// or in Unicode still matches.
+func TestUpdateDisposableDomainsNormalizesFetched(t *testing.T) {
+	restoreDisposableDomains(t)
+
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, `["MAILINATOR.COM.", "münchen-disposable.example"]`)
+	}))
+	defer srv.Close()
+
+	require.NoError(t, updateDisposableDomains(srv.URL))
+	assert.True(t, verifier.IsDisposable("mailinator.com"))
+	assert.True(t, verifier.IsDisposable("münchen-disposable.example"))
+	assert.True(t, verifier.IsDisposable("xn--mnchen-disposable-22b.example"))
+}

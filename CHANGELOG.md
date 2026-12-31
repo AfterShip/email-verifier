@@ -7,6 +7,7 @@ Unreleased
 * Internal: The tests that need outbound port 25 are skipped unless `EMAIL_VERIFIER_LIVE_SMTP=1`, so `make test` passes where the port is blocked. `make test-live` and a weekly workflow run them [#261](https://github.com/AfterShip/email-verifier/pull/261)
 * Fix: `IsAddressValid` and `ParseAddress` reject an unescaped quote inside a quoted local part, so `"a"@evil.com,"b"@example.com` no longer passes as one address [#263](https://github.com/AfterShip/email-verifier/pull/263)
 * Fix: `IsFreeDomain` ignores case, as `IsDisposable` does, so `GMAIL.COM` is reported as free [#264](https://github.com/AfterShip/email-verifier/pull/264)
+* Fix: `EnableAutoUpdateDisposable` keeps the current list when the download has no domains; a body of `[]` used to remove every one. Downloaded domains are normalized as `AddDisposableDomains` does [#267](https://github.com/AfterShip/email-verifier/pull/267)
 
 v1.6.0
 ----------
