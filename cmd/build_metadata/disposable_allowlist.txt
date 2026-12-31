@@ -38,3 +38,17 @@ stanfordujjain.com
 tualias.com
 yep.it
 zumpul.com
+
+# Their own sites show who they are. In 2016 martenson/disposable-email-domains
+# had a subdomain or two of each, such as k.avls.pt, and commit 61ae67a cut them
+# all to the parent domain. ige.es and dhm.ro above came the same way.
+avls.pt
+coza.ro
+dab.ro
+hpc.tw
+icx.ro
+incq.com
+irc.so
+tic.ec
+ubm.md
+yodx.ro

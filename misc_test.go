@@ -211,7 +211,7 @@ func TestCheckNotFreeDomain_False(t *testing.T) {
 func TestGeneratedDisposableDomainsComeFromTrustedSources(t *testing.T) {
 	for _, domain := range []string{
 		"xmail.com", "yandex.net", "wanadoo.com", "compaq.com", "24hourfitness.com",
-		"directbox.com", "e-mail.de", "oceanz.tech", "kancelariasutor.pl", "tualias.com",
+		"directbox.com", "e-mail.de", "oceanz.tech", "kancelariasutor.pl", "tualias.com", "ige.es", "avls.pt",
 	} {
 		assert.Falsef(t, disposableDomains[domain], "%s is not a disposable domain", domain)
 	}
