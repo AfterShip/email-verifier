@@ -793,3 +793,35 @@ func TestNewSMTPClient_ReturnsASessionWithOneOfTheMXHosts(t *testing.T) {
 	assert.Contains(t, hosts, mx.Host)
 	require.NoError(t, client.Hello("hello.example"))
 }
+
+// FullInbox and Disabled describe the address asked about, not the random one
+// the catch-all probe makes up.
+func TestCheckSMTP_MailboxFlagsComeFromTheQueriedAddress(t *testing.T) {
+	const (
+		unknown  = "550 5.1.1 no such user"
+		full     = "552 5.2.2 mailbox full"
+		disabled = "554 5.7.1 not allowed"
+	)
+	cases := []struct {
+		name          string
+		randReply     string
+		userReply     string
+		wantFullInbox bool
+		wantDisabled  bool
+	}{
+		{"probe mailbox full", full, "250 OK", false, false},
+		{"probe not allowed", disabled, "250 OK", false, false},
+		{"address mailbox full", unknown, full, true, false},
+		{"address not allowed", unknown, disabled, false, true},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(tt *testing.T) {
+			addr := fakeSMTP(tt, c.randReply, c.userReply)
+			res, _, err := verifierAgainst(addr).checkSMTP("example.com", "real.user")
+			require.NoError(tt, err)
+			assert.Equal(tt, c.wantFullInbox, res.FullInbox)
+			assert.Equal(tt, c.wantDisabled, res.Disabled)
+		})
+	}
+}
