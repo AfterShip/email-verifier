@@ -2,7 +2,12 @@
 
 Unreleased
 ----------
+* Fix: `SMTP.FullInbox` and `SMTP.Disabled` describe the address that was asked about. They were set from the reply to the random address of the catch-all probe, and the reply about the address itself was discarded [#262](https://github.com/AfterShip/email-verifier/pull/262)
 * Fix: A null MX (RFC 7505), with which a domain such as `example.com` says that it accepts no mail, no longer counts as an MX record. `CheckMX` returns `HasMXRecord: false`, and `Verify` returns `HasMxRecords: false` and `Reachable` `no` [#259](https://github.com/AfterShip/email-verifier/pull/259)
+* Internal: The tests that need outbound port 25 are skipped unless `EMAIL_VERIFIER_LIVE_SMTP=1`, so `make test` passes where the port is blocked. `make test-live` and a weekly workflow run them [#261](https://github.com/AfterShip/email-verifier/pull/261)
+* Fix: `IsAddressValid` and `ParseAddress` reject an unescaped quote inside a quoted local part, so `"a"@evil.com,"b"@example.com` no longer passes as one address [#263](https://github.com/AfterShip/email-verifier/pull/263)
+* Fix: `IsFreeDomain` ignores case, as `IsDisposable` does, so `GMAIL.COM` is reported as free [#264](https://github.com/AfterShip/email-verifier/pull/264)
+* Fix: `EnableAutoUpdateDisposable` keeps the current list when the download has no domains; a body of `[]` used to remove every one. Downloaded domains are normalized as `AddDisposableDomains` does [#267](https://github.com/AfterShip/email-verifier/pull/267)
 
 v1.6.0
 ----------

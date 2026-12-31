@@ -118,3 +118,29 @@ func TestParseAddress_LengthLimitCountsOctets(t *testing.T) {
 		t.Error("a 255-octet address should be invalid however few characters it has")
 	}
 }
+
+func TestParseAddress_QuotedPair(t *testing.T) {
+	valid := []string{
+		`"a\"b"@example.com`,
+		`"a\\b"@example.com`,
+		`"a\b"@example.com`,
+		`"simple"@example.com`,
+	}
+	for _, email := range valid {
+		if !verifier.ParseAddress(email).Valid {
+			t.Errorf("expected %q to be valid", email)
+		}
+	}
+	invalid := []string{
+		`"a"b"@example.com`,
+		`"""@example.com`,
+		`"a\"@example.com`,
+		"\"a\rb\"@example.com",
+		`"a"@"b"@example.com`,
+	}
+	for _, email := range invalid {
+		if verifier.ParseAddress(email).Valid {
+			t.Errorf("expected %q to be invalid", email)
+		}
+	}
+}
