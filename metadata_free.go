@@ -3029,7 +3029,6 @@ var freeDomains = map[string]bool {
 	"mailingweb.com": true,
 	"mailisent.com": true,
 	"mailite.com": true,
-	"mailmate.com": true,
 	"mailme.dk": true,
 	"mailmight.com": true,
 	"mailmij.nl": true,

@@ -25,15 +25,15 @@ oceanz.tech
 performanceairhc.com
 
 # Companies, a school and a charity with their own site, whose mail is hosted
-# on Google Workspace, Microsoft 365 or Zoho. All but mariascloset.org, which
+# on Google Workspace or Microsoft 365. All but mariascloset.org, which
 # 7c/fakefilter lists, come from martenson/disposable-email-domains.
+# atomauto.vn and mariascloset.org were seen on disposable-mail services in
+# 2026, up to October and February; by December their mail went to Google.
 atomauto.vn
 dhm.ro
 ige.es
 kopagas.com
-mailmate.com
 mariascloset.org
-reportfresh.com
 stanfordujjain.com
 tualias.com
 yep.it
