@@ -9,6 +9,10 @@ ENDCOLOR="\033[0m"
 test:
 	@go test -race -covermode atomic -coverprofile=covprofile ./...
 
+# Also runs the tests that need outbound port 25; see requireLiveSMTP.
+test-live:
+	@EMAIL_VERIFIER_LIVE_SMTP=1 go test -race ./...
+
 detect_race:
 	@go test -v -race
 
