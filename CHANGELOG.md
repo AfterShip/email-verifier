@@ -4,6 +4,7 @@ Unreleased
 ----------
 * Fix: `SMTP.FullInbox` and `SMTP.Disabled` describe the address that was asked about. They were set from the reply to the random address of the catch-all probe, and the reply about the address itself was discarded [#262](https://github.com/AfterShip/email-verifier/pull/262)
 * Fix: A null MX (RFC 7505), with which a domain such as `example.com` says that it accepts no mail, no longer counts as an MX record. `CheckMX` returns `HasMXRecord: false`, and `Verify` returns `HasMxRecords: false` and `Reachable` `no` [#259](https://github.com/AfterShip/email-verifier/pull/259)
+* Fix: `IsAddressValid` and `ParseAddress` reject an unescaped quote inside a quoted local part, so `"a"@evil.com,"b"@example.com` no longer passes as one address [#263](https://github.com/AfterShip/email-verifier/pull/263)
 
 v1.6.0
 ----------
