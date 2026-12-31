@@ -191,6 +191,11 @@ func TestIsFreeDomain_True(t *testing.T) {
 	assert.True(t, isFreeDomain)
 }
 
+func TestIsFreeDomain_CaseInsensitive(t *testing.T) {
+	assert.True(t, verifier.IsFreeDomain("GMAIL.COM"))
+	assert.True(t, verifier.IsFreeDomain("Gmail.Com"))
+}
+
 func TestCheckNotFreeDomain_False(t *testing.T) {
 	domain := "github.com"
 

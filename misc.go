@@ -23,7 +23,7 @@ func (v *Verifier) IsRoleAccount(username string) bool {
 
 // IsFreeDomain checks if domain is a free domain
 func (v *Verifier) IsFreeDomain(domain string) bool {
-	return freeDomains[domain]
+	return freeDomains[strings.ToLower(domain)]
 }
 
 // IsDisposable checks if domain is a disposable domain
