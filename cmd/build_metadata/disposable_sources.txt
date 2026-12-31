@@ -1,0 +1,78 @@
+# Which of the lists behind disposable/disposable-email-domains we believe.
+#
+# Upstream merges some sixty lists and publishes, in domains_source_map.txt,
+# which of them each domain came from. Most of its entries come only from
+# lists that copy one another and rarely remove anything, and those carry
+# ordinary companies and mail providers. update.sh keeps a domain only if a
+# trusted source has it, or has a parent domain of it.
+#
+#   trust <source>    the domain is disposable if this source lists it
+#   doubt <source>    not enough to call the domain disposable, but enough to
+#                     leave it out of free.txt
+#   ignore <source>   known, and no evidence either way
+#
+# <source> is written as in domains_source_map.txt; a trailing * matches any
+# ending. A source that is not here is ignored and update.sh prints it, so that
+# someone looks at it. A source earns "trust" by observing the domain in use:
+# it reads a disposable-mail service's own list of domains, matches its mail
+# servers, or has a person review each entry.
+
+# Reviewed by hand, or observed daily with first-seen and last-seen dates.
+trust https://raw.githubusercontent.com/martenson/disposable-email-domains/master/disposable_email_blocklist.conf
+trust https://raw.githubusercontent.com/7c/fakefilter/main/txt/data.txt
+trust https://raw.githubusercontent.com/castle/disposable-email-domains/master/disposable-email-domains.txt
+
+# Upstream's own: domains whose mail servers belong to a disposable-mail
+# service, and its list of hosts that serve disposable mail.
+trust https://raw.githubusercontent.com/disposable/static-disposable-lists/master/disposable-mail-hosts.json#*
+trust https://raw.githubusercontent.com/disposable/static-disposable-lists/master/mail-data-hosts-net.txt
+
+# Read from the disposable-mail service itself.
+trust AdGuardTempMail
+trust Boomlify
+trust Dustmail
+trust Emailfake
+trust Emailnator
+trust FifteenQM
+trust FiveMinMail
+trust GPTMail
+trust https://10minutemail.one/
+trust https://5secmail.com/
+trust https://api.internal.temp-mail.io/api/v2/domains
+trust https://inboxes.com/api/v2/domain
+trust https://mailforspams.com/api/v1/domains
+trust https://nospam.today
+trust https://spamok.nl/demojsjmwlyp
+trust https://tempmail.plus/en/
+trust https://tempr.email
+trust https://www.fakemail.net/index/index
+trust https://www.guerrillamail.com/en/
+trust https://www.temporary-mail.net
+trust https://www.trash-mail.com/inbox/
+trust KukuLu
+trust Mailper
+trust OnetimeMail
+trust Tempamail
+trust TempFwd
+trust TempmailFish
+trust TempmailNinja
+trust TenMinutesEmail
+trust TestinatorEmail
+trust YYDSMail
+
+# Aggregated lists. They have many throwaway domains no longer in use, and
+# companies too, but few of the mail providers in the free sources.
+doubt https://raw.githubusercontent.com/FGRibreau/mailchecker/master/list.txt
+doubt https://raw.githubusercontent.com/wesbos/burner-email-providers/master/emails.txt
+doubt https://raw.githubusercontent.com/unkn0w/disposable-email-domain-list/main/domains.txt
+
+# Lists that have real companies or mail providers in them, or that are no
+# longer kept up. manual.txt is upstream's own, but has a run of
+# ordinary Polish businesses in it, a law firm and a coffee roaster among them.
+ignore https://raw.githubusercontent.com/disposable/static-disposable-lists/master/manual.txt
+ignore https://throwaway.cloud/list.txt
+ignore https://raw.githubusercontent.com/jespernissen/disposable-maildomain-list/master/disposable-maildomain-list.txt
+ignore https://raw.githubusercontent.com/GeroldSetz/emailondeck.com-domains/refs/heads/master/emailondeck.com_domains_from_bdea.cc.txt
+ignore https://raw.githubusercontent.com/daisy1754/jp-disposable-emails/master/list.txt
+ignore https://gist.githubusercontent.com/adamloving/4401361/raw/
+ignore https://mailtemps.com/

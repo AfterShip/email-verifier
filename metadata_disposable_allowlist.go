@@ -4,4 +4,18 @@ package emailverifier
 
 // map to store domains never to be treated as disposable
 var allowedDisposableDomains = map[string]bool {
+	"grovane.com": true,
+	"oceanz.tech": true,
+	"performanceairhc.com": true,
+	"atomauto.vn": true,
+	"dhm.ro": true,
+	"ige.es": true,
+	"kopagas.com": true,
+	"mailmate.com": true,
+	"mariascloset.org": true,
+	"reportfresh.com": true,
+	"stanfordujjain.com": true,
+	"tualias.com": true,
+	"yep.it": true,
+	"zumpul.com": true,
 }

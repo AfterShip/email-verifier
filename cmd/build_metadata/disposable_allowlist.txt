@@ -17,3 +17,24 @@
 # six in a regeneration on 2026-09-30 (disposable/disposable-email-domains
 # 0b607ff). That was not a targeted fix, so they may come back; add them again
 # if they do.
+
+# Companies on Google Workspace, where no one outside can get an address.
+# Listed by castle/disposable-email-domains.
+grovane.com
+oceanz.tech
+performanceairhc.com
+
+# Companies, a school and a charity with their own site, whose mail is hosted
+# on Google Workspace, Microsoft 365 or Zoho. All but mariascloset.org, which
+# 7c/fakefilter lists, come from martenson/disposable-email-domains.
+atomauto.vn
+dhm.ro
+ige.es
+kopagas.com
+mailmate.com
+mariascloset.org
+reportfresh.com
+stanfordujjain.com
+tualias.com
+yep.it
+zumpul.com
